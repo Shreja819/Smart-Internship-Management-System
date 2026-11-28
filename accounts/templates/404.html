@@ -1,0 +1,30 @@
+{% extends 'accounts/base.html' %}
+{% block title %}404 · Page not found{% endblock %}
+
+{% block extra_css %}
+<style>
+  .wrap { flex: 1; display: grid; place-items: center; padding: 24px 18px 48px; }
+  .box { width: min(540px, 100%); text-align: center; padding: 48px 34px; }
+  .code {
+    font-size: 96px; font-weight: 900; line-height: 1; margin: 0; letter-spacing: -4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .float { font-size: 56px; display: inline-block; animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-12px) rotate(8deg); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="card box fade-up">
+    <div class="float">🧭</div>
+    <p class="code">404</p>
+    <h1 style="margin-top:12px">Page not found</h1>
+    <p class="muted">The page you’re looking for doesn’t exist or has moved.</p>
+    <div style="margin-top:26px">
+      <a class="btn btn-primary" href="{% url 'home' %}">Back to home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

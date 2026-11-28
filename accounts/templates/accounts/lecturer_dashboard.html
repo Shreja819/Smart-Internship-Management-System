@@ -1,0 +1,88 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Lecturer Dashboard · Smart Internship System{% endblock %}
+
+{% block extra_css %}
+<style>
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .head h1 { font-size: 28px; letter-spacing: -.4px; }
+  .stat { padding: 20px 22px; display: flex; align-items: center; gap: 16px; }
+  .stat .ico { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; font-size: 23px; }
+  .stat .num { font-size: 30px; font-weight: 800; line-height: 1; }
+  .stat .lbl { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+  .ico.amber { background: rgba(var(--accent-rgb), .18); }
+  .ico.green { background: rgba(22, 163, 74, .16); }
+  .ico.red { background: rgba(225, 29, 72, .14); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 24px 0 14px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+    color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit;
+    transition: border-color .2s, background .2s;
+  }
+  .pill:hover { border-color: var(--accent); }
+  .pill.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--btn-text); border-color: transparent; }
+  .search {
+    padding: 10px 16px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card);
+    color: var(--text); font-size: 14.5px; font-family: inherit; min-width: 240px;
+  }
+  .search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .18); }
+  .empty { text-align: center; padding: 56px 20px; }
+  .empty .big { font-size: 56px; margin-bottom: 8px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="head fade-up">
+    <div>
+      <h1>📋 Review Queue</h1>
+      <p class="muted" style="margin:0">Approve or reject student internship requests.</p>
+    </div>
+    <a class="btn btn-ghost" href="{% url 'dashboard' %}">← Dashboard</a>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="card stat fade-up"><div class="ico amber">⏳</div><div><div class="num">0</div><div class="lbl">Pending</div></div></div>
+    <div class="card stat fade-up"><div class="ico green">✅</div><div><div class="num">0</div><div class="lbl">Approved</div></div></div>
+    <div class="card stat fade-up"><div class="ico red">❌</div><div><div class="num">0</div><div class="lbl">Rejected</div></div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="pills" id="pills">
+      <button class="pill active" type="button" data-label="">All</button>
+      <button class="pill" type="button" data-label="pending">Pending</button>
+      <button class="pill" type="button" data-label="approved">Approved</button>
+      <button class="pill" type="button" data-label="rejected">Rejected</button>
+    </div>
+    <input class="search" id="search" type="search" placeholder="🔍 Search by student or company">
+  </div>
+
+  <section class="card empty fade-up">
+    <div class="big">📭</div>
+    <h2 id="emptyTitle">No requests yet</h2>
+    <p class="muted" id="emptyText" style="margin:0 auto; max-width:420px">
+      Student requests will appear in this queue once the request module is added.
+    </p>
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  var pills = document.querySelectorAll('.pill');
+  pills.forEach(function (p) {
+    p.addEventListener('click', function () {
+      pills.forEach(function (x) { x.classList.remove('active'); });
+      p.classList.add('active');
+      var label = p.getAttribute('data-label');
+      document.getElementById('emptyTitle').textContent = label ? 'No ' + label + ' requests' : 'No requests yet';
+    });
+  });
+  document.getElementById('search').addEventListener('input', function () {
+    var q = this.value.trim();
+    document.getElementById('emptyText').textContent = q
+      ? 'Nothing matches “' + q + '”.'
+      : 'Student requests will appear in this queue once the request module is added.';
+  });
+</script>
+{% endblock %}

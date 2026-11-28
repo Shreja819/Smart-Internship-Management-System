@@ -1,0 +1,126 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Sign in · Smart Internship System{% endblock %}
+{% block topbar %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth {
+    position: relative; overflow: hidden; min-height: 100vh; display: grid; place-items: center;
+    padding: 24px 16px; background: #0b1020;
+  }
+  .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; }
+  .blob.b1 { width: 420px; height: 420px; background: #f59e0b; top: -140px; left: -120px; animation: float1 12s ease-in-out infinite; }
+  .blob.b2 { width: 380px; height: 380px; background: #f97316; bottom: -150px; right: -110px; animation: float1 14s ease-in-out infinite reverse; }
+  .blob.b3 { width: 300px; height: 300px; background: #6366f1; top: 40%; left: 55%; opacity: .3; animation: float1 16s ease-in-out infinite; }
+  @keyframes float1 { 50% { transform: translate(40px, 30px) scale(1.1); } }
+
+  .glass {
+    position: relative; z-index: 1; width: min(440px, 100%); padding: 40px 36px; border-radius: 24px;
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .45); color: #f1f5f9;
+  }
+  .logo {
+    width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; font-size: 28px;
+    margin-bottom: 20px; background: linear-gradient(135deg, #f59e0b, #f97316);
+    box-shadow: 0 12px 30px rgba(245, 158, 11, .4);
+  }
+  .glass h1 { font-size: 32px; letter-spacing: -.5px; }
+  .glass p.sub { color: #94a3b8; margin: 0 0 28px; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; color: #cbd5e1; letter-spacing: .02em; }
+  .input-wrap { position: relative; }
+  .input-wrap input {
+    width: 100%; padding: 14px 46px 14px 16px; border-radius: 14px; font-size: 15px; font-family: inherit;
+    background: rgba(15, 23, 42, .55); border: 1.5px solid rgba(255, 255, 255, .14); color: #fff;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input-wrap input::placeholder { color: #64748b; }
+  .input-wrap input:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .2); }
+  .toggle-pw {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0;
+    cursor: pointer; font-size: 17px; padding: 6px;
+  }
+  .form-error { color: #fda4af; font-size: 13.5px; margin-top: 6px; }
+  .spinner {
+    width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid rgba(26, 18, 3, .3);
+    border-top-color: #1a1203; animation: spin .7s linear infinite; display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .levels { margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .12); text-align: center; }
+  .levels small { display: block; color: #64748b; margin-bottom: 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .levels .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .levels .chips span {
+    padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    background: rgba(255, 255, 255, .09); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, .12);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div class="glass fade-up">
+    <div class="logo">🎓</div>
+    <h1>Sign in</h1>
+    <p class="sub">Smart Internship Management System</p>
+
+    <form method="post" id="loginForm" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_username">USERNAME</label>
+        <div class="input-wrap">
+          <input type="text" name="username" id="id_username" autofocus autocomplete="username"
+                 placeholder="Your username" value="{{ form.username.value|default:'' }}" required>
+        </div>
+        {% for e in form.username.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="id_password">PASSWORD</label>
+        <div class="input-wrap">
+          <input type="password" name="password" id="id_password" autocomplete="current-password"
+                 placeholder="Your password" required>
+          <button type="button" class="toggle-pw" id="togglePw" aria-label="Show or hide password">👁️</button>
+        </div>
+        {% for e in form.password.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      {% for e in form.non_field_errors %}<div class="form-error" style="margin-bottom:14px">{{ e }}</div>{% endfor %}
+
+      <button type="submit" class="btn btn-primary btn-block" id="submitBtn" style="margin-top:6px">
+        <span class="spinner" id="spinner"></span><span id="btnText">Continue →</span>
+      </button>
+    </form>
+
+    <div class="levels">
+      <small>Access levels</small>
+      <div class="chips"><span>🎓 Student</span><span>👨‍🏫 Lecturer</span><span>🛡️ Admin</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  var pw = document.getElementById('id_password');
+  document.getElementById('togglePw').addEventListener('click', function () {
+    var show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    this.textContent = show ? '🙈' : '👁️';
+  });
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    var u = document.getElementById('id_username');
+    if (!u.value.trim() || !pw.value) {
+      e.preventDefault();
+      (u.value.trim() ? pw : u).focus();
+      return;
+    }
+    document.getElementById('spinner').style.display = 'inline-block';
+    document.getElementById('btnText').textContent = 'Signing in…';
+    document.getElementById('submitBtn').disabled = true;
+    this.submit();
+  });
+</script>
+{% endblock %}

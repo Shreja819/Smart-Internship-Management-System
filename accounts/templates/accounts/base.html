@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart Internship System{% endblock %}</title>
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f4ef; --card: #ffffff; --text: #1c1b22; --muted: #6b6a75; --border: #e8e5dc;
+      --side: #0f172a; --accent: #f59e0b; --accent-2: #f97316; --accent-rgb: 245, 158, 11;
+      --btn-text: #1a1203; --danger: #e11d48; --success: #16a34a; --info: #2563eb;
+      --shadow: 0 8px 28px rgba(28, 27, 34, .07); --radius: 18px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1020; --card: #131a2e; --text: #eef0f7; --muted: #94a0bd; --border: #232c47;
+      --side: #070b17; --shadow: 0 8px 28px rgba(0, 0, 0, .4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      line-height: 1.55; transition: background .25s, color .25s;
+    }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3 { margin: 0 0 8px; line-height: 1.2; }
+    .muted { color: var(--muted); }
+
+    .app { display: grid; grid-template-columns: 264px 1fr; min-height: 100vh; }
+    .app.no-side { grid-template-columns: 1fr; }
+    .main { min-width: 0; display: flex; flex-direction: column; }
+
+    .side {
+      position: sticky; top: 0; height: 100vh; background: var(--side); color: #cbd5e1;
+      padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 22px; color: #fff; font-weight: 700; font-size: 17px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    .side-label { padding: 6px 12px; font-size: 11px; letter-spacing: .12em; color: #64748b; font-weight: 700; }
+    .side a.link {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px;
+      font-weight: 500; transition: background .2s, color .2s, transform .2s;
+    }
+    .side a.link:hover { background: rgba(255, 255, 255, .07); color: #fff; transform: translateX(3px); }
+    .side a.link.active { background: rgba(var(--accent-rgb), .16); color: var(--accent); }
+    .side .grow { flex: 1; }
+    .usercard {
+      display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px;
+      background: rgba(255, 255, 255, .06); margin-bottom: 8px;
+    }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--btn-text); font-weight: 800;
+    }
+    .usercard .nm { color: #fff; font-weight: 600; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .usercard .sub { font-size: 12px; color: #94a3b8; }
+    .signout {
+      display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px;
+      border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); color: #e2e8f0; font-weight: 600;
+      transition: background .2s, border-color .2s;
+    }
+    .signout:hover { background: rgba(225, 29, 72, .18); border-color: rgba(225, 29, 72, .5); }
+
+    .topbar { display: flex; align-items: center; gap: 12px; padding: 16px 32px; }
+    .topbar .brand { color: var(--text); padding: 0; }
+    .spacer { flex: 1; }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 18px; cursor: pointer; transition: transform .15s, border-color .2s;
+    }
+    .icon-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .menu-btn { display: none; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 30; }
+    .overlay.show { display: block; }
+
+    .container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 8px 32px 56px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 24px;
+    }
+    .grid { display: grid; gap: 16px; }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px;
+      border-radius: 12px; border: 1px solid transparent; font-weight: 700; font-size: 15px;
+      cursor: pointer; font-family: inherit; transition: transform .15s, box-shadow .2s, background .2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      color: var(--btn-text); background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 8px 22px rgba(var(--accent-rgb), .35);
+    }
+    .btn-ghost { color: var(--text); background: transparent; border-color: var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-block { width: 100%; }
+
+    .badge {
+      display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      letter-spacing: .05em; text-transform: uppercase; background: rgba(var(--accent-rgb), .18); color: #b45309;
+    }
+    [data-theme="dark"] .badge { color: var(--accent); }
+    .badge.Lecturer { background: rgba(37, 99, 235, .15); color: var(--info); }
+    .badge.Admin { background: rgba(225, 29, 72, .14); color: var(--danger); }
+    .badge.Student { background: rgba(22, 163, 74, .15); color: var(--success); }
+
+    .toasts { position: fixed; bottom: 22px; right: 22px; z-index: 60; display: grid; gap: 10px; width: min(360px, calc(100vw - 44px)); }
+    .toast {
+      position: relative; overflow: hidden; display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px;
+      border-radius: 14px; background: var(--card); color: var(--text); border: 1px solid var(--border);
+      box-shadow: var(--shadow); font-size: 14.5px; animation: slideIn .35s ease;
+    }
+    .toast::after {
+      content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+      background: var(--info); animation: shrink 5s linear forwards;
+    }
+    .toast.success::after { background: var(--success); }
+    .toast.error::after { background: var(--danger); }
+    .toast .msg { flex: 1; }
+    .toast button { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; line-height: 1; }
+    .toast.hide { opacity: 0; transform: translateY(14px); transition: .3s; }
+    @keyframes shrink { to { width: 0; } }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .fade-up { animation: fadeUp .5s ease both; }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .side { position: fixed; left: 0; top: 0; width: 264px; transform: translateX(-100%); transition: transform .3s; }
+      .side.open { transform: none; }
+      .menu-btn { display: inline-block; }
+      .topbar { padding: 14px 18px; }
+      .container { padding: 8px 18px 48px; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="app {% if not user.is_authenticated %}no-side{% endif %}">
+
+    {% if user.is_authenticated %}
+    <aside class="side" id="side">
+      <a class="brand" href="{% url 'home' %}">
+        <span class="brand-logo">🎓</span><span>Smart Internship</span>
+      </a>
+      <div class="side-label">MENU</div>
+      <a class="link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">🏠 Dashboard</a>
+      {% if user.is_staff or user.is_superuser %}
+      <a class="link" href="/admin/">⚙️ Admin panel</a>
+      {% endif %}
+      <div class="grow"></div>
+      <div class="usercard">
+        <div class="avatar">{{ user.username|first|upper }}</div>
+        <div style="min-width:0">
+          <div class="nm">{{ user.username }}</div>
+          <div class="sub">Signed in</div>
+        </div>
+      </div>
+      <a class="signout" href="{% url 'logout' %}">🚪 Sign out</a>
+    </aside>
+    <div class="overlay" id="overlay"></div>
+    {% endif %}
+
+    <div class="main">
+      {% block topbar %}
+      <header class="topbar">
+        {% if user.is_authenticated %}
+          <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu">☰</button>
+        {% else %}
+          <a class="brand" href="{% url 'home' %}"><span class="brand-logo">🎓</span><span>Smart Internship</span></a>
+        {% endif %}
+        <div class="spacer"></div>
+        <button class="icon-btn" id="themeBtn" type="button" title="Toggle dark / light mode" aria-label="Toggle theme">🌙</button>
+      </header>
+      {% endblock %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+  {% if messages %}
+  <div class="toasts">
+    {% for message in messages %}
+      <div class="toast {{ message.tags }}">
+        <div class="msg">{{ message }}</div>
+        <button type="button" aria-label="Dismiss" onclick="dismissToast(this.parentElement)">&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <script>
+    var themeBtn = document.getElementById('themeBtn');
+    function syncIcon() {
+      if (!themeBtn) return;
+      themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+    }
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        syncIcon();
+      });
+    }
+    syncIcon();
+
+    var side = document.getElementById('side');
+    var overlay = document.getElementById('overlay');
+    var menuBtn = document.getElementById('menuBtn');
+    function toggleSide(open) {
+      side.classList.toggle('open', open);
+      overlay.classList.toggle('show', open);
+    }
+    if (menuBtn && side) {
+      menuBtn.addEventListener('click', function () { toggleSide(true); });
+      overlay.addEventListener('click', function () { toggleSide(false); });
+    }
+
+    function dismissToast(el) {
+      el.classList.add('hide');
+      setTimeout(function () { el.remove(); }, 300);
+    }
+    document.querySelectorAll('.toast').forEach(function (t) {
+      setTimeout(function () { if (t.isConnected) dismissToast(t); }, 5000);
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
