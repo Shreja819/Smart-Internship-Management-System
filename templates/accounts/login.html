@@ -1,0 +1,14 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h2>Sign in</h2>
+<p class="muted">Use your campus username and password.</p>
+<form method="post" novalidate>
+  {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% include "partials/_field.html" with field=form.username %}
+  {% include "partials/_field.html" with field=form.password %}
+  <button class="btn primary block" type="submit">Sign in</button>
+</form>
+<p class="small muted" style="margin-top:1rem">New student? <a href="{% url 'register' %}">Create an account</a></p>
+<p class="demo muted">Demo accounts (after <code>seed_demo</code>): <code>demo_student1</code>, <code>demo_lecturer</code>, <code>demo_admin</code> · password <code>Demo@12345</code></p>
+{% endblock %}
