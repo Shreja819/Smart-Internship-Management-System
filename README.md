@@ -1,6 +1,7 @@
-# Smart Internship Management System (DTI412 Lab 05)
+# Smart Internship Management System (DTI412 Lab 05 & Lab 06)
 
 ## Setup (Windows PowerShell)
+
 ```
 python -m venv venv
 venv\Scripts\activate
@@ -11,4 +12,16 @@ python manage.py createsuperuser
 python manage.py shell   # create groups: Student, Lecturer, Admin
 python manage.py runserver
 ```
+
 Create a `.env` file (copy `.env.example`) with your own SECRET_KEY and DEBUG.
+
+## Lab 06: REST API (Django REST Framework)
+
+Endpoints:
+
+- `GET, POST  /api/v1/internships/`
+- `GET, PUT, PATCH, DELETE  /api/v1/internships/<id>/`
+
+Authentication: Basic Auth or session login (`/api-auth/login/`).
+
+Tested with Postman: GET 200, POST 201, PUT 200, DELETE 204.
