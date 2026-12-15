@@ -11,6 +11,8 @@ from accounts.decorators import role_required
 
 from .forms import InternshipRequestForm
 from .models import InternshipRequest
+from rest_framework import generics
+from .serializers import InternshipRequestSerializer
 
 STAFF_ROLES = ("Lecturer", "Admin")
 
@@ -106,3 +108,17 @@ def request_review(request, pk):
     if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
         return redirect(nxt)
     return redirect(obj)
+
+#GET list of requests & POST new request
+class InternshipRequestListCreateView(generics.ListCreateAPIView):
+    queryset = InternshipRequest.objects.all()
+    serializer_class = InternshipRequestSerializer
+
+    def perform_create(self, serializer):
+        serializer.save(student=self.request.user)
+
+
+#GET detail, PUT full update, PATCH partial update, DELETE item
+class InternshipRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = InternshipRequest.objects.all()
+    serializer_class = InternshipRequestSerializer
