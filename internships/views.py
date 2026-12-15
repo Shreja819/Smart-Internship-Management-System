@@ -11,10 +11,8 @@ from accounts.decorators import role_required
 
 from .forms import InternshipRequestForm
 from .models import InternshipRequest
-
 from rest_framework import generics
 from .serializers import InternshipRequestSerializer
-from rest_framework.exceptions import ValidationError
 
 STAFF_ROLES = ("Lecturer", "Admin")
 
@@ -111,24 +109,14 @@ def request_review(request, pk):
         return redirect(nxt)
     return redirect(obj)
 
-# GET list of requests (optional ?status=) & POST new request
+#GET list of requests & POST new request
 class InternshipRequestListCreateView(generics.ListCreateAPIView):
     queryset = InternshipRequest.objects.all()
     serializer_class = InternshipRequestSerializer
 
-    def get_queryset(self):
-        qs = InternshipRequest.objects.all()
-        status_param = self.request.query_params.get('status')
-        if status_param:
-            status_param = status_param.lower()
-            valid = [choice[0] for choice in InternshipRequest.STATUS_CHOICES]
-            if status_param not in valid:
-                raise ValidationError({"status": f"Use one of: {', '.join(valid)}"})
-            qs = qs.filter(status=status_param)
-        return qs
-
     def perform_create(self, serializer):
         serializer.save(student=self.request.user)
+
 
 #GET detail, PUT full update, PATCH partial update, DELETE item
 class InternshipRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
