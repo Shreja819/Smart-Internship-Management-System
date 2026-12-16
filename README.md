@@ -25,3 +25,9 @@ Endpoints:
 Authentication: Basic Auth or session login (`/api-auth/login/`).
 
 Tested with Postman: GET 200, POST 201, PUT 200, DELETE 204.
+
+### Extra challenges (completed)
+
+- **A:** nested `student` output (`username`, `email`, `role`)
+- **B:** filter by status, for example `/api/v1/internships/?status=approved`
+- **C:** `start_date` validation (cannot be in the past) with a computed `end_date`
