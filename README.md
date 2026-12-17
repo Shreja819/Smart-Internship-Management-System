@@ -1,33 +1,94 @@
-# Smart Internship Management System (DTI412 Lab 05 & Lab 06)
+## Lab 06: Advanced Challenges
 
-## Setup (Windows PowerShell)
+### Challenge A: Nested Serializer Output
 
+The API returns nested student details (username, email, role) instead of the raw student ID.
+
+**Request:** `POST /api/v1/internships/`
+
+```json
+{
+    "company_name": "Google",
+    "position": "Backend Intern",
+    "description": "Testing nested serializer",
+    "start_date": "2027-06-01",
+    "duration_weeks": 12
+}
 ```
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-python manage.py makemigrations
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py shell   # create groups: Student, Lecturer, Admin
-python manage.py runserver
+
+**Result:** `201 Created`
+
+```json
+{
+    "id": 6,
+    "student": {
+        "username": "student1",
+        "email": "shrejashrestha@gmail.com",
+        "role": "Student"
+    },
+    "company_name": "Google",
+    "position": "Backend Intern",
+    "description": "Testing nested serializer",
+    "start_date": "2027-06-01",
+    "duration_weeks": 12,
+    "end_date": "2027-08-24",
+    "status": "pending"
+}
 ```
 
-Create a `.env` file (copy `.env.example`) with your own SECRET_KEY and DEBUG.
+### Challenge B: Query Parameter Filtering
 
-## Lab 06: REST API (Django REST Framework)
+`get_queryset()` filters internship requests by status. The filter is not case-sensitive.
 
-Endpoints:
+**Request:** `GET /api/v1/internships/?status=APPROVED`
 
-- `GET, POST  /api/v1/internships/`
-- `GET, PUT, PATCH, DELETE  /api/v1/internships/<id>/`
+**Result:** `200 OK`, returning only approved requests (tested in Postman and the DRF Browsable API).
 
-Authentication: Basic Auth or session login (`/api-auth/login/`).
+```json
+[
+    {
+        "id": 4,
+        "student": {
+            "username": "student1",
+            "email": "shrejashrestha@gmail.com",
+            "role": "Student"
+        },
+        "company_name": "Google",
+        "position": "Backend Intern",
+        "description": "Testing nested serializer",
+        "start_date": "2027-06-01",
+        "duration_weeks": 12,
+        "end_date": "2027-08-24",
+        "status": "approved"
+    }
+]
+```
 
-Tested with Postman: GET 200, POST 201, PUT 200, DELETE 204.
+### Challenge C: Serializer Field Validation
 
-### Extra challenges (completed)
+`validate()` ensures `start_date` is strictly earlier than `end_date`.
 
-- **A:** nested `student` output (`username`, `email`, `role`)
-- **B:** filter by status, for example `/api/v1/internships/?status=approved`
-- **C:** `start_date` validation (cannot be in the past) with a computed `end_date`
+**Request:** `POST /api/v1/internships/`
+
+```json
+{
+    "company_name": "Google",
+    "position": "Backend Intern",
+    "description": "Testing date validation",
+    "start_date": "2027-06-01",
+    "end_date": "2027-05-01",
+    "duration_weeks": 12
+}
+```
+
+**Result:** `400 Bad Request`
+
+```json
+{
+    "end_date": [
+        "start_date must be strictly earlier than end_date."
+    ]
+}
+```
+
+**Note:** `end_date` is calculated from `start_date` and `duration_weeks`. An `end_date` sent in a request is used only for validation and is not saved. The `created_at` and `updated_at` fields are omitted from the sample responses.
