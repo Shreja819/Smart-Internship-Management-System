@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     # Local Applications
     'accounts',
     'internships',
+    'lab07',
 ]
 
 MIDDLEWARE = [
