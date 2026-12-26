@@ -181,3 +181,27 @@ The API returns nested student details (username, email, role) instead of the ra
 ```
 
 **Note:** `end_date` is calculated from `start_date` and `duration_weeks`. An `end_date` sent in a request is used only for validation and is not saved. The `created_at` and `updated_at` fields are omitted from the sample responses.
+## Lab 07: CRUD API with DRF ModelViewSet and Routers
+
+The `lab07` app adds `StudentProfile` and `InternshipRequest` with:
+- ModelSerializers with GPA and date validation
+- Nested student details in request responses
+- ModelViewSets with approve and reject actions
+- URL routing with DefaultRouter
+
+### Run
+```powershell
+venv\Scripts\activate
+python manage.py migrate
+python manage.py runserver
+```
+
+### Endpoints (base: `/api/v1/`)
+| Method | URL | Purpose |
+|---|---|---|
+| GET, POST | `students/` | List or create students |
+| GET, PUT, PATCH, DELETE | `students/{id}/` | Manage one student |
+| GET, POST | `requests/` | List or create requests |
+| GET, PUT, PATCH, DELETE | `requests/{id}/` | Manage one request |
+| POST | `requests/{id}/approve/` | Approve a request |
+| POST | `requests/{id}/reject/` | Reject a request |
