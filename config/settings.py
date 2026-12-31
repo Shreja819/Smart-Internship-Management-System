@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'accounts',
     'internships',
     'lab07',
+    'django_filters'
 ]
 
 MIDDLEWARE = [
